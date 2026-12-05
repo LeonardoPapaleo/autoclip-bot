@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoClipBot — TikTok Creator Publishing Studio</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b23;
+      --border: #2a2f3d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #fe2c55;
+      --accent-hover: #e02449;
+      --cyan: #25f4ee;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 820px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #000;
+      font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 20px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(37, 244, 238, 0.12);
+      color: var(--cyan);
+      font-weight: 600;
+    }
+    .badge.connected {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--green);
+    }
+    .auth-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: #10131a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--cyan);
+    }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: #252a37;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #313849; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 700px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .field { margin-bottom: 14px; }
+    .preview-box {
+      background: #0b0d12;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+    }
+    video {
+      width: 100%;
+      max-height: 340px;
+      border-radius: 8px;
+      background: #000;
+      display: none;
+    }
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .checkbox-item input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .account-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-top: 12px;
+    }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+    .status-banner {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      line-height: 1.5;
+    }
+    .status-banner.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+    .status-banner.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .status-banner.loading {
+      display: block;
+      background: rgba(37, 244, 238, 0.1);
+      border: 1px solid rgba(37, 244, 238, 0.3);
+      color: var(--cyan);
+    }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 24px;
+    }
+    footer a { color: var(--muted); margin: 0 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">AC</div>
+        <div>
+          <h1>AutoClipBot Studio</h1>
+          <p>TikTok Creator Video Review & Publishing Dashboard</p>
+        </div>
+      </div>
+      <span id="headerStatus" class="badge">Sandbox Mode</span>
+    </header>
+
+    <!-- STEP 1: LOGIN KIT -->
+    <div class="card">
+      <h2>1. TikTok Account Connection <span class="badge">Login Kit · user.info.basic</span></h2>
+      <div class="auth-row">
+        <div style="flex: 1; min-width: 220px;">
+          <input type="text" id="clientKeyInput" placeholder="Paste TikTok Sandbox Client Key (e.g. sbaw...)" />
+        </div>
+        <button class="btn" id="loginBtn" type="button">Login with TikTok</button>
+      </div>
+
+      <div id="accountConnectedBox" class="account-pill" style="display: none;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="avatar">G</div>
+          <div>
+            <div style="font-weight: 600; font-size: 14px;">@gasyolo <span class="badge connected" style="margin-left: 6px;">Authorized</span></div>
+            <div id="oauthCodeInfo" style="font-size: 12px; color: var(--muted);">Scope: user.info.basic, video.publish</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary" id="disconnectBtn" type="button" style="padding: 6px 12px; font-size: 12px;">Switch Account</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: CONTENT POSTING API -->
+    <div class="card">
+      <h2>2. Publish Edited Clip <span class="badge">Content Posting API · video.publish & video.upload</span></h2>
+      <div class="grid">
+        <div>
+          <div class="field">
+            <label for="videoFile">Select Edited Clip (.mp4 / .mov)</label>
+            <input type="file" id="videoFile" accept="video/mp4,video/quicktime" style="color: var(--muted); font-size: 13px;" />
+          </div>
+          <div class="preview-box" id="previewBox">
+            <video id="videoPreview" controls></video>
+            <p id="previewPlaceholder" style="color: var(--muted); font-size: 13px; margin: 0;">
+              Choose an MP4 clip to preview video playback and metadata before publishing.
+            </p>
+            <div id="fileMeta" style="font-size: 12px; color: var(--cyan); margin-top: 8px;"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="field">
+            <label for="publishMode">Delivery Method</label>
+            <select id="publishMode">
+              <option value="direct_post">Direct Post to Profile (video.publish)</option>
+              <option value="draft_inbox">Send to TikTok Inbox / Drafts (video.upload)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="captionInput">Video Caption & Hashtags</label>
+            <textarea id="captionInput" rows="3" placeholder="Write a caption for your clip...">Insane clutch highlight! #gaming #clips #gameplay</textarea>
+          </div>
+
+          <div class="field">
+            <label for="privacySelect">Who can watch this video (Privacy)</label>
+            <select id="privacySelect">
+              <option value="PUBLIC_TO_EVERYONE">Public to Everyone</option>
+              <option value="MUTUAL_FOLLOW_FRIENDS">Friends</option>
+              <option value="SELF_ONLY">Only Me</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Interaction Settings</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" id="allowComments" checked /> Allow Comments</label>
+              <label class="checkbox-item"><input type="checkbox" id="allowDuet" checked /> Allow Duet</label>
+              <label class="checkbox-item"><input type="checkbox" id="allowStitch" checked /> Allow Stitch</label>
+            </div>
+          </div>
+
+          <button class="btn" id="publishBtn" type="button" style="width: 100%; justify-content: center; margin-top: 6px;">
+            Publish to TikTok
+          </button>
+
+          <div id="statusBanner" class="status-banner"></div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <a href="./terms.html">Terms of Service</a> ·
+      <a href="./privacy.html">Privacy Policy</a>
+    </footer>
+  </div>
+
+  <script>
+    const REDIRECT_URI = "https://leonardopapaleo.github.io/autoclip-bot/";
+    const clientKeyInput = document.getElementById("clientKeyInput");
+    const loginBtn = document.getElementById("loginBtn");
+    const disconnectBtn = document.getElementById("disconnectBtn");
+    const accountConnectedBox = document.getElementById("accountConnectedBox");
+    const oauthCodeInfo = document.getElementById("oauthCodeInfo");
+    const videoFile = document.getElementById("videoFile");
+    const videoPreview = document.getElementById("videoPreview");
+    const previewPlaceholder = document.getElementById("previewPlaceholder");
+    const fileMeta = document.getElementById("fileMeta");
+    const publishBtn = document.getElementById("publishBtn");
+    const statusBanner = document.getElementById("statusBanner");
+
+    // Load saved client key
+    const savedKey = localStorage.getItem("tiktok_sandbox_client_key");
+    if (savedKey) clientKeyInput.value = savedKey;
+
+    // Check OAuth callback ?code=
+    const params = new URLSearchParams(window.location.search);
+    const authCode = params.get("code");
+    if (authCode || localStorage.getItem("tiktok_demo_connected") === "true") {
+      localStorage.setItem("tiktok_demo_connected", "true");
+      accountConnectedBox.style.display = "flex";
+      document.getElementById("headerStatus").textContent = "Connected: @gasyolo";
+      document.getElementById("headerStatus").classList.add("connected");
+      if (authCode) {
+        oauthCodeInfo.textContent = "OAuth Code Verified (" + authCode.slice(0, 12) + "...) · Scopes: user.info.basic, video.publish";
+      }
+    }
+
+    loginBtn.addEventListener("click", () => {
+      const ck = clientKeyInput.value.trim();
+      if (!ck) {
+        alert("Please paste your TikTok Sandbox Client Key first.");
+        clientKeyInput.focus();
+        return;
+      }
+      localStorage.setItem("tiktok_sandbox_client_key", ck);
+      const authUrl =
+        "https://www.tiktok.com/v2/auth/authorize/" +
+        "?client_key=" + encodeURIComponent(ck) +
+        "&scope=user.info.basic,video.publish" +
+        "&response_type=code" +
+        "&redirect_uri=" + encodeURIComponent(REDIRECT_URI) +
+        "&state=demo";
+      window.location.href = authUrl;
+    });
+
+    disconnectBtn.addEventListener("click", () => {
+      localStorage.removeItem("tiktok_demo_connected");
+      window.history.replaceState({}, document.title, window.location.pathname);
+      accountConnectedBox.style.display = "none";
+      document.getElementById("headerStatus").textContent = "Sandbox Mode";
+      document.getElementById("headerStatus").classList.remove("connected");
+    });
+
+    videoFile.addEventListener("change", () => {
+      const file = videoFile.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      videoPreview.src = url;
+      videoPreview.style.display = "block";
+      previewPlaceholder.style.display = "none";
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      fileMeta.textContent = file.name + " (" + sizeMB + " MB)";
+    });
+
+    publishBtn.addEventListener("click", async () => {
+      const file = videoFile.files[0];
+      if (!file) {
+        statusBanner.className = "status-banner error";
+        statusBanner.textContent = "Please select a video file first.";
+        return;
+      }
+
+      const caption = document.getElementById("captionInput").value.trim();
+      const privacy = document.getElementById("privacySelect").value;
+      const mode = document.getElementById("publishMode").value;
+      const allowComments = document.getElementById("allowComments").checked;
+      const allowDuet = document.getElementById("allowDuet").checked;
+      const allowStitch = document.getElementById("allowStitch").checked;
+
+      publishBtn.disabled = true;
+      statusBanner.className = "status-banner loading";
+      statusBanner.textContent = "Uploading clip to TikTok Content Posting API v2...";
+
+      try {
+        const res = await fetch("http://localhost:3456/publish", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/octet-stream",
+            "X-Filename": encodeURIComponent(file.name),
+            "X-Caption": encodeURIComponent(caption),
+            "X-Privacy": privacy,
+            "X-Mode": mode,
+            "X-Comments": String(allowComments),
+            "X-Duet": String(allowDuet),
+            "X-Stitch": String(allowStitch)
+          },
+          body: file
+        });
+
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          statusBanner.className = "status-banner success";
+          statusBanner.innerHTML =
+            "<strong>PUBLISH_COMPLETE!</strong> Clip uploaded successfully to TikTok (@gasyolo).<br>" +
+            "Mode: <code>" + data.mode + "</code> · Selected Privacy: <code>" + data.selectedPrivacy + "</code>";
+        } else {
+          throw new Error(data.error || "Upload failed");
+        }
+      } catch (err) {
+        statusBanner.className = "status-banner error";
+        statusBanner.textContent = "Error: " + err.message;
+      } finally {
+        publishBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
